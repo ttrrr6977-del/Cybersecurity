@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cybersecurity | Biraj Biswas</title>
+    <title>Cyber Shield | Biraj Biswas</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
@@ -527,13 +527,13 @@
         <div class="portal-layout">
             <section id="softSection">
                 <h2 class="column-header software-title"><span>💾</span> Software Download</h2>
-                <a href="https://cdimage.kali.org/kali-2025.4/kali-linux-2025.4-vmware-amd64.7zpo" target="_blank" class="item-card software" data-tag="vmware workstation virtual machine">
+                <a href="https://cdimage.kali.org/kali-2025.4/kali-linux-2025.4-vmware-amd64.7zpo" download class="item-card software" data-tag="vmware workstation virtual machine">
                     <div class="img-container"><img src="VMware.png" alt="VMware"></div>
                     <div class="details"><h4>VMware workstation</h4><p>Virtual machine workstation for running Kali Linux.</p></div>
                     <div class="icon-end">📥</div>
                 </a>
                 
-                <a href="https://nmap.org/download.html" target="_blank" class="item-card software" data-tag="nmap scanner network discovery">
+                <a href="https://nmap.org/dist/nmap-7.95-setup.exe" download class="item-card software" data-tag="nmap scanner network discovery">
                     <div class="img-container"><img src="https://nmap.org/images/nmap-logo-64.png" alt="Nmap"></div>
                     <div class="details"><h4>Nmap Scanner</h4><p>Network discovery & security auditing.</p></div>
                     <div class="icon-end">📥</div>
@@ -593,26 +593,33 @@
 
     let currentLessonId = null;
 
-    // --- PDF DOWNLOAD LOGIC ---
+    // --- ENHANCED PDF DOWNLOAD LOGIC ---
     function downloadPDF() {
         const element = document.getElementById('certificate-content');
         const studentName = localStorage.getItem('student_name') || "Student";
-        
-        // Options for the PDF generation
+        const footerBtns = document.querySelector('.cert-footer-btns');
+
+        footerBtns.style.display = 'none';
+
         const opt = {
-            margin:       0.5,
-            filename:     `Cyber_Shield_Certificate_${studentName}.pdf`,
+            margin:       0.2,
+            filename:     `Cyber_Shield_Certificate_${studentName.replace(/\s+/g, '_')}.pdf`,
             image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true },
+            html2canvas:  { 
+                scale: 3, 
+                logging: false, 
+                useCORS: true,
+                letterRendering: true 
+            },
             jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
         };
 
-        // Hide buttons temporarily during capture
-        document.querySelector('.cert-footer-btns').style.display = 'none';
-
         html2pdf().set(opt).from(element).save().then(() => {
-            // Restore buttons after download
-            document.querySelector('.cert-footer-btns').style.display = 'flex';
+            footerBtns.style.display = 'flex';
+        }).catch(err => {
+            console.error("PDF generation failed:", err);
+            footerBtns.style.display = 'flex';
+            alert("Error generating PDF. Please try again.");
         });
     }
 
@@ -624,7 +631,8 @@
         document.getElementById('progress-fill').style.width = percentage + "%";
         document.getElementById('progress-text').innerText = "PROGRESS: " + percentage + "%";
 
-        if(percentage === 100) {
+        // Only check for certificate trigger if the main dashboard is visible
+        if(percentage === 100 && document.getElementById('main-content').style.display === 'block') {
             setTimeout(generateCertificate, 1000);
         }
     }
@@ -769,6 +777,8 @@
         if(pass === "hacker") { 
             document.getElementById('auth-overlay').style.display = 'none';
             document.getElementById('main-content').style.display = 'block';
+            // Trigger progress check after login to see if certificate should show
+            updateProgressBar();
         } else {
             alert("ACCESS_DENIED");
             document.getElementById('passCode').value = '';
